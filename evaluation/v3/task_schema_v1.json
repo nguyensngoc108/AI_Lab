@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-lab.local/schemas/ai-lab-eval-task-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "split", "domain", "title", "difficulty", "capability_tags", "prompt", "scoring", "provenance", "governance"],
+  "properties": {
+    "schema_version": {"const": "ai-lab-eval-task-v1"},
+    "id": {"type": "string", "pattern": "^V3-(DEV|VAL)-(CS|AT|ML|SA|DF|RM|QE|UH)-[0-9]{3}$"},
+    "split": {"enum": ["development", "sealed_validation"]},
+    "domain": {"enum": ["computer_science_fundamentals", "adaptive_tutoring", "mathematical_logical_reasoning", "software_architecture", "distributed_failure_semantics", "research_methodology", "quantitative_engineering", "uncertainty_handling"]},
+    "title": {"type": "string", "minLength": 5},
+    "difficulty": {"enum": ["intermediate", "advanced", "expert"]},
+    "capability_tags": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string"}},
+    "prompt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scenario", "instruction", "response_requirements"],
+      "properties": {
+        "scenario": {"type": "string", "minLength": 60},
+        "instruction": {"type": "string", "minLength": 40},
+        "response_requirements": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 20}}
+      }
+    },
+    "scoring": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "deterministic_checks", "rubric", "rubric_total"],
+      "properties": {
+        "mode": {"const": "hybrid"},
+        "deterministic_checks": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["type", "expected"], "additionalProperties": false, "properties": {"type": {"type": "string"}, "expected": {"type": "string", "minLength": 20}}}},
+        "rubric": {"type": "array", "minItems": 4, "items": {"type": "object", "required": ["criterion", "max_score", "judgment_type", "scoring_guide"], "additionalProperties": false, "properties": {"criterion": {"type": "string"}, "max_score": {"type": "integer", "minimum": 1}, "judgment_type": {"const": "subjective"}, "scoring_guide": {"type": "string", "minLength": 30}}}},
+        "rubric_total": {"const": 100}
+      }
+    },
+    "provenance": {"type": "object", "required": ["origin", "external_source_ids", "created_at", "authoring_release"], "additionalProperties": false, "properties": {"origin": {"const": "independently_constructed"}, "external_source_ids": {"type": "array", "maxItems": 0}, "created_at": {"type": "string"}, "authoring_release": {"type": "string"}}},
+    "governance": {"type": "object", "required": ["exclude_from_training", "exclude_variants_and_derivatives", "protected_after_freeze"], "additionalProperties": false, "properties": {"exclude_from_training": {"const": true}, "exclude_variants_and_derivatives": {"const": true}, "protected_after_freeze": {"const": true}}}
+  }
+}

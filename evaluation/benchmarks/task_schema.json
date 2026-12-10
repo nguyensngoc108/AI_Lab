@@ -1,0 +1,216 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Lab Evaluation Task",
+  "description": "Schema for independent professional coding evaluation tasks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "language",
+    "category",
+    "domain",
+    "difficulty",
+    "evaluation_method",
+    "prompt",
+    "evaluation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "python",
+        "javascript",
+        "typescript",
+        "sql",
+        "rust",
+        "bash",
+        "powershell",
+        "language_independent",
+        "general"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "code_generation",
+        "debugging",
+        "testing",
+        "review_refactoring",
+        "architecture",
+        "requirements_business_logic",
+        "general_instruction_following"
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "backend",
+        "ai_ml",
+        "debugging_testing",
+        "software_architecture",
+        "general"
+      ]
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "evaluation_method": {
+      "type": "string",
+      "enum": [
+        "execution",
+        "rubric",
+        "hybrid"
+      ]
+    },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruction",
+        "response_format"
+      ],
+      "properties": {
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "response_format": {
+          "type": "string",
+          "enum": [
+            "code_only",
+            "explanation",
+            "code_and_explanation",
+            "structured_response"
+          ]
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_behavior"
+      ],
+      "properties": {
+        "expected_behavior": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference_solution": {
+          "type": "string"
+        },
+        "test_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "test_code"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "test_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rubric": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion",
+              "max_score"
+            ],
+            "properties": {
+              "criterion": {
+                "type": "string"
+              },
+              "max_score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evaluation_method": {
+            "enum": ["execution", "hybrid"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evaluation": {
+            "required": ["test_cases"],
+            "properties": {
+              "test_cases": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evaluation_method": {
+            "enum": ["rubric", "hybrid"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evaluation": {
+            "required": ["rubric"],
+            "properties": {
+              "rubric": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

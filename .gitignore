@@ -1,0 +1,89 @@
+# Local environments, runtimes, and generated caches
+/.codex/
+/.venv/
+/environments/
+/cache/
+/unsloth_compiled_cache/
+/models/
+/ollama/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/.vscode/
+/.idea/
+Thumbs.db
+
+# Local credentials
+.env
+.env.*
+!.env.example
+/.aws/
+*.pem
+*.key
+*.pfx
+*.p12
+id_ed25519
+id_rsa
+
+# Training data, source payloads, and review evidence
+/datasets/raw/
+/datasets/quarantine/
+/datasets/rejected/
+/datasets/processed/
+/datasets/calibration/
+/datasets/manifests/
+/datasets/validation/
+/datasets/quarantine_validation_v3.json
+/datasets/scripts/build_smoke_revised_batch_04.py
+/datasets/scripts/build_engineering_smoke_v1.py
+/datasets/scripts/refine_engineering_smoke_v2.py
+
+# Calibration data copies saved under source and documentation filenames
+/HDP_V2_CALIBRATION_README.md
+/test_hdp_v2_calibration.py
+/datasets/calibrate_semantic_threshold.py
+/datasets/test_hdp_v2_calibration (1).py
+
+# Duplicate copies of the calibration runner and test suite
+/datasets/scripts/calibrate_semantic_threshold (1).py
+/datasets/scripts/test_hdp_v2_calibration (2).py
+
+# Frozen evaluation material, raw model responses, and scoring records
+/evaluation/benchmarks/*.jsonl
+/evaluation/architect_suite/*.jsonl
+/evaluation/baseline/
+/evaluation/architect_baseline/
+/evaluation/reports/
+/evaluation/v3/development/
+/evaluation/v3/sealed_validation/
+/evaluation/v3/final_unseen/
+/evaluation/v3/build_evaluation_v3.py
+/evaluation/v3/training_exclusion_registry_v1.json
+/evaluation/v4_practical_architect_tasks_v1.jsonl
+/evaluation/v4_practical_architect_comparison_v1*
+/V4_BEFORE_AFTER_COMPARISON.md
+
+# Checkpoints and experiment logs
+/training/adapters/
+/training/checkpoints/
+/training/*_gpu_monitor.csv
+*.log
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.ckpt
+
+# Local checkpoints and machine-specific experiment evidence
+/AGENTS.md
+/AI_Lab_Qwen4_Codex_Handoff.md
+/APPROVAL_POLICY.md
+/HARDWARE.md
+/PROJECT_STATE.md
+/SESSION_CHECKPOINT.md
+/WORK_LOG.md
+/evaluation/qwen4/
+/experiments/qwen4-basalt/config/
+/experiments/qwen4-basalt/logs/

@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "../models/qwen4-35b-a3b-basalt/Qwen4-35B-A3B-NVFP4.basalt",
+      "alias": "qwen4-35b-a3b-nvfp4",
+      "max-running": 1
+    }
+  ],
+  "engine": {
+    "max-context": 32768,
+    "kv": "fp16",
+    "spec": 0,
+    "prompt-cache": 0,
+    "mmap-experts": true,
+    "ple-io": "direct",
+    "vram-reserve-mib": 1024,
+    "ram-reserve-mib": 4096
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 18098,
+    "request-lines": false,
+    "totals-file": "none"
+  }
+}

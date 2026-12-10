@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-lab.local/schemas/architect-task-v1.json",
+  "title": "AI Lab Architect/Analyst Evaluation Task v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "category", "difficulty", "scenario", "constraints", "response_requirements", "expected_behavior", "failure_scenarios", "security_reliability", "rubric"],
+  "properties": {
+    "schema_version": {"const": "architect-task-v1"},
+    "id": {"type": "string", "pattern": "^ARCH-(SA|RA|LR|CR|PD)-[0-9]{3}$"},
+    "category": {"enum": ["software_architecture", "requirements_analysis", "logical_reasoning", "code_review", "planning_delegation"]},
+    "difficulty": {"enum": ["intermediate", "advanced", "expert"]},
+    "scenario": {"type": "string", "minLength": 180},
+    "constraints": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 12}},
+    "response_requirements": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 12}},
+    "expected_behavior": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 12}},
+    "failure_scenarios": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 12}},
+    "security_reliability": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 12}},
+    "rubric": {
+      "type": "array", "minItems": 4, "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["criterion", "max_score", "scoring_guide"],
+        "properties": {
+          "criterion": {"type": "string", "minLength": 8},
+          "max_score": {"type": "integer", "minimum": 1, "maximum": 60},
+          "scoring_guide": {"type": "string", "minLength": 30}
+        }
+      }
+    }
+  }
+}

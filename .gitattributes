@@ -1,0 +1,6 @@
+# Preserve exact bytes for benchmark and experiment fingerprints.
+*.json -text
+*.jsonl -text
+*.csv -text
+/datasets/scripts/calibrate_semantic_threshold.py -text
+/datasets/scripts/screen_contamination.py -text
