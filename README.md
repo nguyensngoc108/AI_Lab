@@ -1,9 +1,24 @@
 # AI Lab
 
-AI Lab is a research workspace for evaluating local models and building agent workflows whose results can be verified.
+A research project for building and evaluating local AI workflows. The reproducible starting point is an offline demo that verifies a result independently and saves it so a repeated request does not run the task again.
 
-## Start here: offline agent workflow demo
+## Quick start
 
-The [offline demo](demos/telegram-hermes-codex/README.md) shows a synthetic request, independent output verification, and a SQLite receipt that survives restart and prevents duplicate processing. It runs with Node.js 24 and needs no model, GPU or API credentials.
+With Node.js 24:
 
-This is an offline demonstration, not a claim that the live Telegram, Hermes or Codex integration has passed. Model weights, private datasets, held-out evaluation records, raw results and machine-specific integrations are not included in this branch.
+```sh
+cd demos/offline-agent-workflow
+node run.mjs < request.json
+node --test workflow.test.mjs
+```
+
+On PowerShell, use `Get-Content -Raw ./request.json | node ./run.mjs` for the sample request. The first run verifies four nonblank lines; replay returns the saved receipt.
+
+## Repository guide
+
+- [Offline workflow demo](demos/offline-agent-workflow/README.md): the supported public example, runnable without credentials or a GPU.
+- [Repository map](docs/repository-map.md): what the research code does and which parts require local inputs.
+
+Telegram, Hermes, and Codex are simulated in the public demo. There is no production service or deployment. Private datasets, model weights, raw evaluation outputs, and machine-specific state are not distributed here.
+
+[MIT license](LICENSE)

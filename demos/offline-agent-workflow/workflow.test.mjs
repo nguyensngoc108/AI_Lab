@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSyn
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { verifyCount } from './verify.mjs';
+import { verifyCount } from './verify-count.mjs';
 
 const root = fileURLToPath(new URL('./state/', import.meta.url));
 try { mkdirSync(root); } catch (error) { if (error.code !== 'EEXIST') throw error; }
@@ -18,10 +18,10 @@ function makeSandbox() {
   const outside = join(parent, 'outside');
   mkdirSync(app);
   mkdirSync(outside);
-  for (const name of ['demo.mjs', 'verify.mjs', 'fixture.txt']) {
+  for (const name of ['run.mjs', 'verify-count.mjs', 'fixture.txt']) {
     copyFileSync(new URL(`./${name}`, import.meta.url), join(app, name));
   }
-  return { entry: join(app, 'demo.mjs'), app, outside };
+  return { entry: join(app, 'run.mjs'), app, outside };
 }
 
 function run(entry, payload = update, args = []) {

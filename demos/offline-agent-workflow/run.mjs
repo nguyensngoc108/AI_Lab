@@ -1,6 +1,6 @@
 import { readFileSync, lstatSync, mkdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { verifyCount } from './verify.mjs';
+import { verifyCount } from './verify-count.mjs';
 
 const route = Object.freeze({ task: 'count-demo', adapter: 'synthetic-hermes' });
 
