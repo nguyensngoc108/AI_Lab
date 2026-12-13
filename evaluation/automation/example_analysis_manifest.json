@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "example-analysis-001",
+  "action": "analysis",
+  "seed": 3407,
+  "inputs": [
+    {
+      "path": "REPLACE_WITH_INPUT_PATH",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "example_input"
+    },
+    {
+      "path": "REPLACE_WITH_SECOND_INPUT_PATH",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "example_input"
+    }
+  ],
+  "outputs": [
+    {"path": "REPLACE_WITH_OUTPUT_PATH", "role": "demonstration_only"}
+  ],
+  "resources": {"minimum_free_gib": 1, "gpu_required": false, "maximum_wall_seconds": 60},
+  "retry_policy": {"maximum_transient_retries": 0},
+  "approval": {"work_package": "REPLACE_WITH_APPROVED_WORK_PACKAGE", "separate_gpu_approval": null},
+  "notes": "Template only. Replace every placeholder before preflight. This manifest does not authorize or execute work."
+}
+
