@@ -7,11 +7,11 @@ This small demo tests a single allowed task end to end without a live model or m
 Use Node.js 24. From this folder:
 
 ```sh
-node demo.mjs < request.json
-node --test demo.test.mjs
+node run.mjs < request.json
+node --test workflow.test.mjs
 ```
 
-In PowerShell, use `Get-Content -Raw ./request.json | node ./demo.mjs` for the first command.
+In PowerShell, use `Get-Content -Raw ./request.json | node ./run.mjs` for the first command.
 
 The first run verifies four nonblank lines. A second run returns the same receipt without doing the task again. The tests use isolated temporary fixtures inside the ignored `state/` folder.
 
