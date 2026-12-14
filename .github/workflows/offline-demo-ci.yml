@@ -27,4 +27,4 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Run the offline tests
-        run: node --test workflow.test.mjs
+        run: node --test workflow.test.mjs recovery.test.mjs
