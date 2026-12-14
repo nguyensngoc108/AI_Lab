@@ -36,7 +36,7 @@ test('architect preflight uses the checkout and checks the output volume', () =>
 });
 
 test('monitor finds a synthetic receipt from an unrelated working directory', t => {
-  const temp = mkdtempSync(join(tmpdir(), 'Claire Lab fixture '));
+  const temp = mkdtempSync(join(tmpdir(), 'Claire fixture '));
   assert.equal(dirname(resolve(temp)), resolve(tmpdir()));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
   const dir = join(temp, 'evaluation');

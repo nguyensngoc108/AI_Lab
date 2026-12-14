@@ -168,7 +168,7 @@ def evaluate_solution(code, tests, timeout):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Claire Lab JavaScript correctness evaluator')
+    parser = argparse.ArgumentParser(description='Claire JavaScript correctness evaluator')
     parser.add_argument('--results', type=Path, required=True)
     parser.add_argument('--task-id', default='JS-001')
     args = parser.parse_args()
@@ -191,7 +191,7 @@ def main():
     timeout = evaluation.get('timeout_seconds', 15)
     if not tests:
         raise ValueError('No hidden tests available.')
-    print('='*65, '\nCLAIRE LAB - JAVASCRIPT CORRECTNESS EVALUATION\n'+'='*65, sep='')
+    print('='*65, '\nCLAIRE - JAVASCRIPT CORRECTNESS EVALUATION\n'+'='*65, sep='')
     print('Task:', task['id'])
     print('Model run:', response['run_id'])
     print('Image:', IMAGE)

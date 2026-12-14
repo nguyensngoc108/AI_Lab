@@ -1,4 +1,4 @@
-"""Deterministically validate acquired Claire Lab quarantine artifacts."""
+"""Deterministically validate acquired Claire quarantine artifacts."""
 
 from __future__ import annotations
 

@@ -13,7 +13,7 @@ try {
     if (-not $health.loaded -or $health.service -cne 'basalt' -or $health.model -cne $chatModel) {
         throw 'Expected a loaded local Basalt Qwen4 model. Wait for the startup script to report ready.'
     }
-    Write-Host "Claire Lab - Qwen4 terminal chat ($($health.max_context) tokens). Enter adds a line. /send submits."
+    Write-Host "Claire - Qwen4 terminal chat ($($health.max_context) tokens). Enter adds a line. /send submits."
     Write-Host '/paste adds clipboard text. /file <path> adds a text file. /clear resets the chat. /exit leaves.'
     while ($true) {
         $line = Read-Host $(if ($draft.Count) { '...' } else { 'You' })

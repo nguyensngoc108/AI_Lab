@@ -1,4 +1,4 @@
-"""Batch execution scoring using the existing Claire Lab evaluators."""
+"""Batch execution scoring using the existing Claire evaluators."""
 import argparse
 import hashlib
 import json

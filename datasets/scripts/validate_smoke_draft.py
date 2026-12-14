@@ -1,4 +1,4 @@
-"""Validate and optionally consolidate the 64-example Claire Lab smoke draft.
+"""Validate and optionally consolidate the 64-example Claire smoke draft.
 
 This validator never reads protected evaluation text and never marks training
 approval. Python code blocks are parsed as syntax only; they are not executed.

@@ -1,4 +1,4 @@
-"""Read-only preflight checks for a Claire Lab experiment manifest."""
+"""Read-only preflight checks for a Claire experiment manifest."""
 
 from __future__ import annotations
 
