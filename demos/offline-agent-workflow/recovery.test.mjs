@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { fork, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -96,4 +97,40 @@ test('a conflicting destination record cannot certify a pending job', () => {
   const before = inspect(cwd);
   assert.deepEqual(attempt(cwd, 'run', 1), { status: 'conflict' });
   assert.deepEqual(inspect(cwd), before);
+});
+
+test('concurrent retries after a pre-effect crash converge on one receipt', async () => {
+  const cwd = sandbox();
+  attempt(cwd, 'before-effect', 71);
+  const waiting = new Set();
+  const workers = [1, 2].map(() => fork(join(import.meta.dirname, 'recovery-fixture.mjs'), ['run'],
+    { cwd, silent: true, timeout: 10000, execArgv: [] }));
+  const results = await Promise.all(workers.map(async child => {
+    let stdout = '', stderr = '';
+    child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+    child.once('message', signal => {
+      if (signal === 'missing') waiting.add(child);
+      if (waiting.size === workers.length) {
+        for (const worker of workers) worker.send('insert');
+      }
+    });
+    const [exit] = await once(child, 'close');
+    assert.equal(exit, 0, stderr);
+    return JSON.parse(stdout);
+  }));
+
+  assert.equal(waiting.size, 2);
+  const { job, effects } = inspect(cwd);
+  assert.equal(effects.length, 1);
+  const [effect] = effects;
+  assert.equal(effect.key, job.key);
+  assert.equal(effect.digest, job.digest);
+  assert.equal(effect.value, 4);
+  const receipt = { key: job.key, digest: job.digest, effectId: effect.id, count: 4 };
+  assert.deepEqual(JSON.parse(job.receipt), receipt);
+  for (const result of results) assert.deepEqual(result.receipt, receipt);
+  assert.deepEqual(results.map(r => r.status).sort(), ['completed', 'recovered']);
+  assert.deepEqual(attempt(cwd), { status: 'duplicate', receipt });
+  assert.deepEqual(inspect(cwd).effects, effects);
 });
