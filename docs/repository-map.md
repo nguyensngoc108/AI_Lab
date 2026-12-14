@@ -12,17 +12,14 @@
 
 The main demo intentionally has no live adapter. Its SQLite receipt covers only the fixed synthetic task and is not proof of exactly-once writes to another service. Test fixtures are deliberately synthetic; model output, local state, and credentials should stay out of version control.
 
-## Checkout paths and compatibility
+## Research paths and compatibility
 
-The architect launcher and monitor resolve paths from their scripts. The launcher checks free space on the output drive. It still expects the approved Python environment under `environments/gemma-finetune`, the frozen suite under `evaluation/architect_suite` and the existing private configuration. The configured base model path is independent of the checkout name. Receipts keep their recorded paths, so preserve access to their original locations after a move.
+The architect launcher and monitor resolve paths from their scripts. The launcher checks free space on the output drive and requires the Python environment under `environments/gemma-finetune`, the frozen suite under `evaluation/architect_suite` and a local model configuration. If you move the checkout, keep the configured model path and the paths recorded in existing receipts accessible.
 
-The historical Gemma diagnostics now use the same checkout layout as training. The model stays at `models/gemma-4-12b-it` and the smoke adapter at `training/adapters/gemma-4-12b-coding-smoke-v1`. A separate clone needs those local prerequisites before use. No files are moved or copied by this rename.
+Gemma diagnostics and training look for the model at `models/gemma-4-12b-it` and the smoke adapter at `training/adapters/gemma-4-12b-coding-smoke-v1`. Supply these locally before running diagnostics that use them.
 
-Claire Lab is the project and Claire is the assistant. Some older names remain part of existing interfaces.
-
-- Schema IDs, version strings, dataset and report filenames let readers find and validate previous results.
-- Evaluator container prefixes, test fixtures and completion markers match the current cleanup checks and scoring protocol.
-- The native chat helper type, mutex and stop event keep older and newer clients coordinated.
-- The historical CI branch filter, private handoff ignore rule and license attribution retain their original meaning.
+- Preserve schema IDs and version strings when validating existing results. Keep dataset and report filenames stable so readers can find them.
+- Preserve evaluator container prefixes and completion markers used by cleanup checks and scoring.
+- Keep the native chat helper type, mutex and stop event consistent across clients so they can coordinate startup and shutdown.
 
 Run `node --test tests/checkout-paths.test.mjs` from the repository root with Node.js 24 and Windows PowerShell or PowerShell 7 on other platforms. This checks source paths and exercises the monitor with a temporary receipt. It never launches a benchmark or imports model libraries.

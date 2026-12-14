@@ -1,4 +1,4 @@
-"""Reconcile Claire Lab smoke-shortlist and rewritten draft artifacts.
+"""Reconcile Claire smoke-shortlist and rewritten draft artifacts.
 
 This script is deterministic and read-only unless --report is supplied.  It does
 not approve examples or inspect protected evaluation content.

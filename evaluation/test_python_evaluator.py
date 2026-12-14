@@ -17,7 +17,7 @@ def main():
         ('Successful solution with print output', "def add(a, b):\n    print('debug')\n    return a + b", 'passed', 15),
     ]
     passed = failed = 0
-    print('='*65+'\nCLAIRE LAB - PYTHON EVALUATOR TEST SUITE\n'+'='*65)
+    print('='*65+'\nCLAIRE - PYTHON EVALUATOR TEST SUITE\n'+'='*65)
     for name, source, expected, timeout in execution_tests:
         actual = run_test(source, case, timeout)['status']
         success = actual == expected

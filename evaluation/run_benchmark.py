@@ -121,7 +121,7 @@ def main():
     torch.cuda.manual_seed_all(config["seed"])
 
     print("=" * 60)
-    print("CLAIRE LAB - BASELINE MODEL EVALUATION")
+    print("CLAIRE - BASELINE MODEL EVALUATION")
     print("=" * 60)
 
     print("Tasks:", len(tasks))
