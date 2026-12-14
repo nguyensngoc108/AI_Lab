@@ -53,6 +53,7 @@ function write(value) {
 
 async function run() {
   jobs.exec(`PRAGMA synchronous = FULL;
+    CREATE TABLE IF NOT EXISTS job_conflicts (key TEXT, digest TEXT, PRIMARY KEY (key, digest));
     CREATE TABLE IF NOT EXISTS jobs (key TEXT PRIMARY KEY, digest TEXT NOT NULL, receipt TEXT)`);
   destination.exec(`PRAGMA synchronous = FULL;
     CREATE TABLE IF NOT EXISTS effects (
@@ -89,7 +90,13 @@ async function run() {
   const effect = previous ?? lookup().row;
   if (!effect) return { status: 'uncertain' };
   if (effect.key !== key || effect.digest !== digest || effect.value !== value ||
-      !Number.isSafeInteger(effect.id) || effect.id < 1) return { status: 'conflict' };
+      !Number.isSafeInteger(effect.id) || effect.id < 1) {
+    // Only a destination mismatch for this bound, unfinished job is evidence.
+    jobs.prepare(`INSERT INTO job_conflicts (key, digest)
+      SELECT key, digest FROM jobs WHERE key = ? AND digest = ? AND receipt IS NULL
+      ON CONFLICT DO NOTHING`).run(key, digest);
+    return { status: 'conflict' };
+  }
   const receipt = { key, digest, effectId: effect.id, count: effect.value };
   jobs.prepare('UPDATE jobs SET receipt = ? WHERE key = ? AND digest = ? AND receipt IS NULL')
     .run(JSON.stringify(receipt), key, digest);
