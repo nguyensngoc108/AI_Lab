@@ -5,11 +5,10 @@ from peft import PeftModel
 from pathlib import Path
 import math
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 
-ADAPTER_PATH = Path(
-    r"C:\AI Lab\training\adapters\gemma-4-12b-coding-smoke-v1"
-)
+ADAPTER_PATH = ROOT / "training" / "adapters" / "gemma-4-12b-coding-smoke-v1"
 
 MAX_SEQ_LENGTH = 1024
 

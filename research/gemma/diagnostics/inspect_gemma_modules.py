@@ -1,10 +1,12 @@
+from pathlib import Path
 
 from unsloth import FastModel
 import torch
 from collections import Counter
 from bitsandbytes.nn import Linear4bit
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 
 model, tokenizer = FastModel.from_pretrained(
     model_name=MODEL_PATH,

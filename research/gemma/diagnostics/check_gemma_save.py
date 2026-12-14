@@ -1,10 +1,12 @@
+from pathlib import Path
 
 from unsloth import FastModel
 import torch
 import time
 import math
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 MAX_SEQ_LENGTH = 1024
 
 print("=" * 60)
@@ -339,11 +341,7 @@ print("\nOPTIMIZER UPDATE TEST PASSED")
 
 # 11. Save the trained LoRA adapter
 
-from pathlib import Path
-
-ADAPTER_PATH = Path(
-    r"C:\AI Lab\training\adapters\gemma-4-12b-coding-smoke-v1"
-)
+ADAPTER_PATH = ROOT / "training" / "adapters" / "gemma-4-12b-coding-smoke-v1"
 
 print("\n" + "=" * 60)
 print("ADAPTER SAVING TEST")

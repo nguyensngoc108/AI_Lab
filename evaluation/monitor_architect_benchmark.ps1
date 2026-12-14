@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param([string]$RunId)
 
-$root = 'C:\AI Lab\evaluation\architect_baseline'
+$root = Join-Path $PSScriptRoot 'architect_baseline'
 if (-not $RunId) {
     $receipt = Get-ChildItem -LiteralPath $root -Filter 'architect_baseline_*.launch.json' -File -ErrorAction Stop |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
