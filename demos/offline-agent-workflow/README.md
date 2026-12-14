@@ -21,7 +21,7 @@ Run `node --test recovery.test.mjs` in this folder. Each case starts new Node pr
 
 The test child exits immediately before or after the destination insert. A restart writes a missing effect or recovers the receipt from a matching row. A different request under the same key or a conflicting destination row stops recovery. The tests inspect both databases across restarts. The demo CLI has no crash controls.
 
-This works because the synthetic destination enforces uniqueness and supports lookup by key. A real API would need equivalent guarantees, including key retention across retries. A local receipt alone cannot settle an ambiguous remote write.
+This works because the synthetic destination enforces uniqueness and supports lookup by key. After a lost acknowledgement, an unavailable lookup or a stale miss leaves the job pending. Only an authoritative miss permits another write. A real API would need to guarantee when a missing result proves absence and how long it retains keys across retries. A local receipt alone cannot settle an ambiguous remote write.
 
 ## What this does and does not prove
 

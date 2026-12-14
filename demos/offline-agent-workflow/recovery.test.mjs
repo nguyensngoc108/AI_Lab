@@ -186,3 +186,31 @@ test('a pending job can submit only after a successful lookup confirms absence',
   assert.equal(retry.status, 'recovered');
   assert.equal(inspect(cwd).effects.length, 1);
 });
+
+test('a stale miss after restart cannot authorize another write or a receipt', () => {
+  const cwd = sandbox();
+  const first = attempt(cwd, 'lost-ack-unavailable', 2);
+  assert.deepEqual(first, { status: 'uncertain', calls: ['lookup', 'write', 'lookup'] });
+  const pending = inspect(cwd);
+  assert.equal(pending.job.receipt, null);
+  assert.equal(pending.effects.length, 1);
+
+  const stale = attempt(cwd, 'lookup-stale', 2);
+  assert.deepEqual(stale, { status: 'uncertain', calls: ['lookup'] });
+  assert.deepEqual(inspect(cwd), pending);
+
+  const { key, digest } = pending.job;
+  const receipt = { key, digest, effectId: pending.effects[0].id, count: 4 };
+  const recovered = attempt(cwd, 'lookup-current');
+  assert.deepEqual(recovered, { status: 'recovered', receipt, calls: ['lookup'] });
+  const saved = inspect(cwd);
+  assert.deepEqual(JSON.parse(saved.job.receipt), receipt);
+  assert.deepEqual(saved.effects, pending.effects);
+  const replay = attempt(cwd, 'lookup-current');
+  assert.deepEqual(replay, { status: 'duplicate', receipt, calls: [] });
+  assert.deepEqual(inspect(cwd), saved);
+
+  // A unique row alone cannot detect a redundant, ignored insert.
+  const calls = [first, stale, recovered, replay].flatMap(result => result.calls);
+  assert.equal(calls.filter(call => call === 'write').length, 1);
+});
