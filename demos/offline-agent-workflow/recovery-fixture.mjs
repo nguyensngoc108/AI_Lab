@@ -10,7 +10,8 @@ import { verifyCount } from './verify-count.mjs';
 assert.equal(dirname(process.cwd()), join(import.meta.dirname, 'state'));
 assert.match(basename(process.cwd()), /^recovery-[\w-]{6}$/);
 const phase = process.argv[2];
-assert(['before-effect', 'after-effect', 'run'].includes(phase));
+assert(['before-effect', 'after-effect', 'run', 'lost-ack', 'lost-ack-unavailable',
+  'lost-ack-conflict', 'lookup-unavailable'].includes(phase));
 
 const { update_id, message } = JSON.parse(readFileSync(new URL('./request.json', import.meta.url)));
 assert.equal(message.text, '/count-demo');
@@ -19,6 +20,35 @@ const text = readFileSync('fixture.txt', 'utf8');
 const digest = createHash('sha256').update(JSON.stringify([message.text, text])).digest('hex');
 const jobs = new DatabaseSync('jobs.sqlite', { timeout: 5000 });
 const destination = new DatabaseSync('destination.sqlite', { timeout: 5000 });
+
+// Synthetic destination boundary. Count calls independently of rows: a unique
+// constraint alone would hide a second submission.
+class LostAck extends Error {}
+class LookupUnavailable extends Error {}
+const calls = [];
+let ackLost = false;
+
+function lookup() {
+  calls.push('lookup');
+  if (phase === 'lookup-unavailable' || (ackLost && phase === 'lost-ack-unavailable')) {
+    throw new LookupUnavailable();
+  }
+  const row = destination.prepare('SELECT * FROM effects WHERE key = ?').get(key);
+  if (ackLost && phase === 'lost-ack-conflict') return { ...row, value: row.value + 1 };
+  return row;
+}
+
+function write(value) {
+  calls.push('write');
+  const inserted = destination.prepare(`INSERT INTO effects (key, digest, value) VALUES (?, ?, ?)
+    ON CONFLICT(key) DO NOTHING`).run(key, digest, value).changes === 1;
+  if (inserted && phase.startsWith('lost-ack')) {
+    // The autocommit has finished. Only the acknowledgement is lost.
+    ackLost = true;
+    throw new LostAck();
+  }
+  return inserted;
+}
 
 async function run() {
   jobs.exec(`PRAGMA synchronous = FULL;
@@ -35,8 +65,7 @@ async function run() {
   if (job.receipt) return { status: 'duplicate', receipt: JSON.parse(job.receipt) };
 
   const value = verifyCount(text, text.split('\n').filter(line => line.trim()).length);
-  const lookup = destination.prepare('SELECT * FROM effects WHERE key = ?');
-  const previous = lookup.get(key);
+  const previous = lookup();
   let inserted = false;
   if (!previous) {
     if (phase === 'before-effect') process.exit(71);
@@ -46,21 +75,32 @@ async function run() {
       const [signal] = await once(process, 'message');
       assert.equal(signal, 'insert');
     }
-    inserted = destination.prepare(`INSERT INTO effects (key, digest, value) VALUES (?, ?, ?)
-      ON CONFLICT(key) DO NOTHING`).run(key, digest, value).changes === 1;
+    try {
+      inserted = write(value);
+    } catch (error) {
+      if (!(error instanceof LostAck)) throw error;
+      // Reconcile by key below, without calling write again.
+    }
     if (inserted && phase === 'after-effect') process.exit(72);
   }
 
-  const effect = previous ?? lookup.get(key);
-  if (!effect || effect.digest !== digest || effect.value !== value) return { status: 'conflict' };
+  const effect = previous ?? lookup();
+  if (!effect) return { status: 'uncertain' };
+  if (effect.key !== key || effect.digest !== digest || effect.value !== value ||
+      !Number.isSafeInteger(effect.id) || effect.id < 1) return { status: 'conflict' };
   const receipt = { key, digest, effectId: effect.id, count: effect.value };
   jobs.prepare('UPDATE jobs SET receipt = ? WHERE key = ? AND digest = ? AND receipt IS NULL')
     .run(JSON.stringify(receipt), key, digest);
   return { status: inserted ? 'completed' : 'recovered', receipt };
 }
 
-const result = await run();
+const result = await run().catch(error => {
+  if (error instanceof LookupUnavailable) return { status: 'uncertain' };
+  throw error;
+});
+if (phase.startsWith('lost-ack') || phase === 'lookup-unavailable') result.calls = calls;
 jobs.close();
 destination.close();
 console.log(JSON.stringify(result));
 if (result.status === 'conflict') process.exitCode = 1;
+if (result.status === 'uncertain') process.exitCode = 2;

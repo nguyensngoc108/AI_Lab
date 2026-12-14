@@ -134,3 +134,55 @@ test('concurrent retries after a pre-effect crash converge on one receipt', asyn
   assert.deepEqual(attempt(cwd), { status: 'duplicate', receipt });
   assert.deepEqual(inspect(cwd).effects, effects);
 });
+
+test('lost acknowledgement: same worker recovers one committed write without resubmission', () => {
+  const cwd = sandbox();
+  const result = attempt(cwd, 'lost-ack');
+  const { job, effects } = inspect(cwd);
+  assert.equal(effects.length, 1);
+  const [effect] = effects;
+  assert.equal(effect.key, job.key);
+  assert.equal(effect.digest, job.digest);
+  assert.equal(effect.value, 4);
+  const receipt = { key: job.key, digest: job.digest, effectId: effect.id, count: 4 };
+  assert.deepEqual(result, { status: 'recovered', receipt, calls: ['lookup', 'write', 'lookup'] });
+  assert.deepEqual(JSON.parse(job.receipt), receipt);
+  assert.deepEqual(attempt(cwd, 'lost-ack'), { status: 'duplicate', receipt, calls: [] });
+  assert.deepEqual(inspect(cwd), { job, effects });
+});
+
+test('lost acknowledgement: unavailable lookup leaves the job pending until a matching read', () => {
+  const cwd = sandbox();
+  assert.deepEqual(attempt(cwd, 'lost-ack-unavailable', 2),
+    { status: 'uncertain', calls: ['lookup', 'write', 'lookup'] });
+  const pending = inspect(cwd);
+  assert.equal(pending.job.receipt, null);
+  assert.equal(pending.effects.length, 1);
+  assert.deepEqual(attempt(cwd, 'lookup-unavailable', 2), { status: 'uncertain', calls: ['lookup'] });
+  assert.deepEqual(inspect(cwd), pending);
+  const retry = attempt(cwd, 'lost-ack');
+  assert.equal(retry.status, 'recovered');
+  assert.deepEqual(retry.calls, ['lookup']);
+  assert.equal(retry.receipt.effectId, pending.effects[0].id);
+  assert.deepEqual(inspect(cwd).effects, pending.effects);
+});
+
+test('lost acknowledgement: a conflicting read cannot certify the effect', () => {
+  const cwd = sandbox();
+  assert.deepEqual(attempt(cwd, 'lost-ack-conflict', 1),
+    { status: 'conflict', calls: ['lookup', 'write', 'lookup'] });
+  const { job, effects } = inspect(cwd);
+  assert.equal(job.receipt, null);
+  assert.equal(effects.length, 1);
+});
+
+test('a pending job can submit only after a successful lookup confirms absence', () => {
+  const cwd = sandbox();
+  attempt(cwd, 'before-effect', 71);
+  assert.deepEqual(attempt(cwd, 'lookup-unavailable', 2), { status: 'uncertain', calls: ['lookup'] });
+  assert.deepEqual(inspect(cwd).effects, []);
+  const retry = attempt(cwd, 'lost-ack');
+  assert.deepEqual(retry.calls, ['lookup', 'write', 'lookup']);
+  assert.equal(retry.status, 'recovered');
+  assert.equal(inspect(cwd).effects.length, 1);
+});
