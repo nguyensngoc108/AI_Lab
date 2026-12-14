@@ -1,4 +1,4 @@
-"""Independently verify numerical claims in the AI Lab smoke draft.
+"""Independently verify numerical claims in the Claire Lab smoke draft.
 
 This script evaluates small arithmetic identities only. It does not import or
 execute code contained in dataset responses.

@@ -211,7 +211,7 @@ def main():
     failed = 0
 
     print("=" * 65)
-    print("AI LAB - BENCHMARK VALIDATOR TEST SUITE")
+    print("CLAIRE LAB - BENCHMARK VALIDATOR TEST SUITE")
     print("=" * 65)
 
     with tempfile.TemporaryDirectory() as temp_dir:

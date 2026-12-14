@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ai-lab.local/schemas/experiment-manifest-v1.json",
-  "title": "AI Lab Experiment Manifest",
+  "title": "Claire Lab Experiment Manifest",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "experiment_id", "action", "seed", "inputs", "outputs", "resources", "retry_policy", "approval"],

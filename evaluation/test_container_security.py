@@ -214,7 +214,7 @@ def main():
         TEST_CODE,
     ]
 
-    print("AI LAB - CONTAINER SECURITY VERIFICATION")
+    print("CLAIRE LAB - CONTAINER SECURITY VERIFICATION")
     print("Container:", CONTAINER_NAME)
     print("Image:", IMAGE)
     print("=" * 60)

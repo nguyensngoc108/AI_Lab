@@ -1,7 +1,7 @@
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Lab Evaluation Task",
+  "title": "Claire Lab Evaluation Task",
   "description": "Schema for independent professional coding evaluation tasks.",
   "type": "object",
   "additionalProperties": false,

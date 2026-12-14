@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ai-lab.local/schemas/architect-task-v1.json",
-  "title": "AI Lab Architect/Analyst Evaluation Task v1",
+  "title": "Claire Lab Architect/Analyst Evaluation Task v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "category", "difficulty", "scenario", "constraints", "response_requirements", "expected_behavior", "failure_scenarios", "security_reliability", "rubric"],
