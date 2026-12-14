@@ -1,0 +1,63 @@
+{
+  "task": "synthetic-invoice-total-v1",
+  "local": {
+    "worker": "qwen-local",
+    "reason": null,
+    "calls": {
+      "qwen": 1,
+      "codex": 0
+    },
+    "baseCommit": "3cf701b452c86fa23539d2c360cacbb7701fc5d6",
+    "patchSha256": "a2d728803cd88166c71a241165abbeb3e79c383d0921a51c0d3da234d8575bf4",
+    "verifierSha256": "1e3717074b98f41f5e9e5517a1ee2f8b88016996c99b673c53df58db6a2b0095",
+    "imageId": "sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2",
+    "checks": [
+      {
+        "name": "normal",
+        "pass": true
+      },
+      {
+        "name": "zero quantity",
+        "pass": true
+      },
+      {
+        "name": "zero price",
+        "pass": true
+      },
+      {
+        "name": "single unit",
+        "pass": true
+      }
+    ]
+  },
+  "fallback": {
+    "worker": "hermes-codex",
+    "reason": "qwen_not_listening",
+    "calls": {
+      "qwen": 0,
+      "codex": 1
+    },
+    "baseCommit": "3cf701b452c86fa23539d2c360cacbb7701fc5d6",
+    "patchSha256": "a2d728803cd88166c71a241165abbeb3e79c383d0921a51c0d3da234d8575bf4",
+    "verifierSha256": "1e3717074b98f41f5e9e5517a1ee2f8b88016996c99b673c53df58db6a2b0095",
+    "imageId": "sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2",
+    "checks": [
+      {
+        "name": "normal",
+        "pass": true
+      },
+      {
+        "name": "zero quantity",
+        "pass": true
+      },
+      {
+        "name": "zero price",
+        "pass": true
+      },
+      {
+        "name": "single unit",
+        "pass": true
+      }
+    ]
+  }
+}
