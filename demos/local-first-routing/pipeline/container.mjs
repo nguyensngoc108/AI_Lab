@@ -1,24 +1,24 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root=import.meta.dirname;
 function docker(args,input,timeout=20000) {
-  return spawnSync('docker.exe',args,{input,timeout,encoding:'utf8',maxBuffer:65536,windowsHide:true});
+  return spawnSync(process.platform === 'win32' ? 'docker.exe' : 'docker',args,{input,timeout,encoding:'utf8',maxBuffer:65536,windowsHide:true});
 }
-const img=docker(['image','inspect','--format','{{.Id}}','node:24-slim']);
-assert.equal(img.status,0,img.stderr);
-export const imageId=img.stdout.trim();
-const digest=imageId;
-assert.match(digest,/^sha256:32e57b5784e8[a-f0-9]{52}$/);
+const digest='node@sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2';
+const img=docker(['image','inspect',digest]);
+assert.equal(img.status,0,'Pull the pinned image in README before running integration tests.');
+export const imageId=digest.split('@')[1];
 
 export const mathRunner = 'const fs=await import("node:fs"); const fn=(await import("file:///input/total.mjs")).total; const cases=JSON.parse(fs.readFileSync(0,"utf8")); console.log(JSON.stringify(cases.map(([a,b])=>fn(a,b))));';
-const boundaryRunner = 'const fs=await import("node:fs"), os=await import("node:os"); const denied=p=>{try{fs.writeFileSync(p,"canary",{flag:"wx"});return false;}catch(e){return ["EROFS","EACCES","EPERM"].includes(e.code);}}; console.log(JSON.stringify({nonRoot:process.getuid()!==0,rootReadonly:denied("/claire-canary"),inputReadonly:denied("/input/claire-canary"),networkIsolated:Object.values(os.networkInterfaces()).flat().every(x=>x.internal),noDockerSocket:!fs.existsSync("/var/run/docker.sock"),noHostEnv:!process.env.CLAIRE_ISOLATION_CANARY}));';
 export function evaluate(source,runner,inputs) {
   const dir=mkdtempSync(join(root,'isolation-input-'));
-  writeFileSync(join(dir,'total.mjs'),source,{flag:'wx'});
+  if(process.platform!=='win32')chmodSync(dir,0o755);
+  writeFileSync(join(dir,'total.mjs'),source,{flag:'wx',mode:0o644});
+  if(process.platform!=='win32')chmodSync(join(dir,'total.mjs'),0o644);
   const name='claire-proof-'+randomUUID();
   try {
     const p=docker(['run','--rm','-i','--pull=never','--name',name,

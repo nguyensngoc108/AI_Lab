@@ -1,26 +1,31 @@
 # Claire: the same verified patch, two routes
 
-Claire is a local-first assistant prototype. It tries a local worker when ready, asks before falling back to a cloud worker, and verifies the patch independently. It keeps enough job state to reopen a receipt or recover after a crash without repeating the worker request.
+Claire is a local-first assistant prototype. It tries a local worker when ready, asks before falling back to a cloud worker, and verifies the patch independently. It keeps enough state to recover after a crash without repeating the worker request.
 
-## Run the offline demonstration
+## Reproduce the demo
 
-On Windows x64 with Node.js 24, Git for Windows, Docker Desktop (Linux containers), and this cached image ID:
+Use Node.js 24, Git, and Docker with Linux amd64 containers. CI uses Ubuntu; the demo has also run on Windows with Docker Desktop.
 
-sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2 (node:24-slim in the reference run).
+```sh
+docker pull --platform linux/amd64 node@sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2
+node demo.mjs
+node --test route.test.mjs
+```
 
-The demo checks the image ID and never pulls an image itself. If the expected image is not cached, the demo stops rather than silently testing against a different runtime. The same environment is needed to reproduce the reference Docker run.
+The image preparation step is explicit. After that, the grader uses the pinned image with no network. The workers and approval are simulated. The demo needs no model, credentials, or private checkout; it applies a patch in a disposable fixture.
 
-1. Extract the archive.
-2. Open a terminal in the extracted directory.
-3. Run: node demo.mjs
-4. For the integration suite: node --test route.test.mjs
+## CI checks
 
-The demo uses canned workers. The simulated approval has no authority outside the demo. No model, account credential, service port, private checkout, or paid API is used. The patch is applied to a disposable Git fixture and graded in Docker with no network; the host compares expected values. Temporary fixtures may remain for inspection.
+On pull requests and pushes to main, GitHub runs a lint and policy-test job and a separate Docker integration job. Neither job uses credentials or deploys anything.
 
-## Evidence from the separate live trial
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run lint
+npm test
+```
 
-live-evidence.json contains selected fields from the two live receipts, not raw job databases. Same synthetic invoice bug, exact same patch hash, and four checks passed on each path. Live Qwen path: one local call, zero cloud calls. Live fallback: zero local calls, one Codex call after explicit approval. Fresh-process replay left both receipts unchanged. The attached offline demo reproduces the workflow, not these historic live calls.
+The three policy tests do not require Docker. CI reports coverage for the proposal validator without a percentage gate. The lint dependency is development-only; running the demo itself does not need npm.
 
-## What this proves and doesn't
+## Evidence and limitations
 
-This is a proof of one bounded path and its recovery behavior, not production deployment, arbitrary code repair or evidence of cloud savings across a representative workload. The next experiment compares local-first and always-cloud on held-out tasks, measuring verified completions, cloud requests and end-to-end time.
+See REVIEW.md for the architecture and project status, and live-evidence.json for selected evidence from the approved live runs. Both live paths produced the same synthetic patch, passed four independent checks, and replayed the receipt without a new request. This is a proof for one bounded fixture, not evidence of broad model quality, real repository automation, or general cloud savings.

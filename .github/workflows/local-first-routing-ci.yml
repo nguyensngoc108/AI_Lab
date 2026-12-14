@@ -1,0 +1,54 @@
+name: Local-first routing CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    name: Routing lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: demos/local-first-routing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Install locked lint dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Lint JavaScript
+        run: npm run lint
+      - name: Test routing policy and report proposal coverage
+        run: node --experimental-test-coverage --test-coverage-include=pipeline/proposal.mjs --test route-policy.test.mjs
+  docker-integration:
+    name: Routing Docker integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: demos/local-first-routing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Prepare pinned grader image
+        run: docker pull --platform linux/amd64 node@sha256:32e57b5784e8875d2cc0112dcaf13f9100f2d0d9446187808738e99aee29a5a2
+      - name: Demonstrate both routes and restart
+        run: node demo.mjs
+      - name: Run routing integration tests
+        run: node --test route.test.mjs

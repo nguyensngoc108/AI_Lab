@@ -2,3 +2,4 @@ test-*/
 job-*/
 *.sqlite
 *.sqlite-*
+node_modules/

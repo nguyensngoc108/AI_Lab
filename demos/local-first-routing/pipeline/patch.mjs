@@ -17,8 +17,9 @@ const state = new DatabaseSync(join(root,'jobs.sqlite'));
 state.exec('PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, status TEXT NOT NULL, patch TEXT, patch_sha TEXT, receipt TEXT)');
 const key = 'invoice-total-v1:' + type;
 const load = () => state.prepare('SELECT * FROM runs WHERE id=?').get(key);
+const gitCommand=process.platform==='win32'?'git.exe':'git';
 const env = {SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM:'1',
-  GIT_CONFIG_GLOBAL:'NUL', GIT_TERMINAL_PROMPT:'0', GIT_AUTHOR_DATE:'2020-01-01T00:00:00Z',
+  GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null', GIT_TERMINAL_PROMPT:'0', GIT_AUTHOR_DATE:'2020-01-01T00:00:00Z',
   GIT_COMMITTER_DATE:'2020-01-01T00:00:00Z'};
 function run(cmd,args,cwd,input) {
   const p = spawnSync(cmd,args,{cwd,input,env,encoding:'utf8',timeout:10000,windowsHide:true});
@@ -26,7 +27,7 @@ function run(cmd,args,cwd,input) {
   return p;
 }
 function git(dir,...args) {
-  const p=run('git.exe',['-c','core.autocrlf=false',...args],dir);
+  const p=run(gitCommand,['-c','core.autocrlf=false',...args],dir);
   assert.equal(p.status,0,p.stderr);
   return p.stdout.trim();
 }
@@ -59,7 +60,7 @@ try {
       git(work,'add','--','total.mjs');
       git(work,'-c','user.name=Claire Fixture','-c','user.email=fixture@example.invalid','commit','--quiet','--no-gpg-sign','-m','Synthetic base');
       const baseCommit=git(work,'rev-parse','HEAD');
-      const applied=run('git.exe',['apply','--whitespace=error','--include=total.mjs','-'],work,row.patch);
+      const applied=run(gitCommand,['apply','--whitespace=error','--include=total.mjs','-'],work,row.patch);
       assert.equal(applied.status,0,applied.stderr);
       assert.equal(git(work,'diff','--name-only'),'total.mjs');
       const {grade,imageId}=await import('./grade.mjs');
