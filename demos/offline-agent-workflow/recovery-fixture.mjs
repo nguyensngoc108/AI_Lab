@@ -1,6 +1,7 @@
 // Test child only. Each statement commits independently, with no shared transaction.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -16,10 +17,10 @@ assert.equal(message.text, '/count-demo');
 const key = `count-demo:${update_id}`;
 const text = readFileSync('fixture.txt', 'utf8');
 const digest = createHash('sha256').update(JSON.stringify([message.text, text])).digest('hex');
-const jobs = new DatabaseSync('jobs.sqlite');
-const destination = new DatabaseSync('destination.sqlite');
+const jobs = new DatabaseSync('jobs.sqlite', { timeout: 5000 });
+const destination = new DatabaseSync('destination.sqlite', { timeout: 5000 });
 
-function run() {
+async function run() {
   jobs.exec(`PRAGMA synchronous = FULL;
     CREATE TABLE IF NOT EXISTS jobs (key TEXT PRIMARY KEY, digest TEXT NOT NULL, receipt TEXT)`);
   destination.exec(`PRAGMA synchronous = FULL;
@@ -36,21 +37,29 @@ function run() {
   const value = verifyCount(text, text.split('\n').filter(line => line.trim()).length);
   const lookup = destination.prepare('SELECT * FROM effects WHERE key = ?');
   const previous = lookup.get(key);
+  let inserted = false;
   if (!previous) {
     if (phase === 'before-effect') process.exit(71);
-    destination.prepare('INSERT INTO effects (key, digest, value) VALUES (?, ?, ?)').run(key, digest, value);
-    if (phase === 'after-effect') process.exit(72);
+    if (process.send) {
+      // Both retries must observe the missing row before either writes.
+      process.send('missing');
+      const [signal] = await once(process, 'message');
+      assert.equal(signal, 'insert');
+    }
+    inserted = destination.prepare(`INSERT INTO effects (key, digest, value) VALUES (?, ?, ?)
+      ON CONFLICT(key) DO NOTHING`).run(key, digest, value).changes === 1;
+    if (inserted && phase === 'after-effect') process.exit(72);
   }
 
   const effect = previous ?? lookup.get(key);
-  if (effect.digest !== digest || effect.value !== value) return { status: 'conflict' };
+  if (!effect || effect.digest !== digest || effect.value !== value) return { status: 'conflict' };
   const receipt = { key, digest, effectId: effect.id, count: effect.value };
   jobs.prepare('UPDATE jobs SET receipt = ? WHERE key = ? AND digest = ? AND receipt IS NULL')
     .run(JSON.stringify(receipt), key, digest);
-  return { status: previous ? 'recovered' : 'completed', receipt };
+  return { status: inserted ? 'completed' : 'recovered', receipt };
 }
 
-const result = run();
+const result = await run();
 jobs.close();
 destination.close();
 console.log(JSON.stringify(result));
