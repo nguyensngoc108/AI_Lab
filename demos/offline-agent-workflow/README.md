@@ -15,6 +15,14 @@ In PowerShell, use `Get-Content -Raw ./request.json | node ./run.mjs` for the fi
 
 The first run verifies four nonblank lines. A second run returns the same receipt without doing the task again. The tests use isolated temporary fixtures inside the ignored `state/` folder.
 
+## Recover after a crash
+
+Run `node --test recovery.test.mjs` in this folder. Each case starts new Node processes in a fresh fixture under `state/`. The two SQLite databases commit separately. The jobs database records the update key and a SHA-256 digest of the command and fixture text. The destination records the verified count under a unique key.
+
+The test child exits immediately before or after the destination insert. A restart writes a missing effect or recovers the receipt from a matching row. A different request under the same key or a conflicting destination row stops recovery. The tests inspect both databases across restarts. The demo CLI has no crash controls.
+
+This works because the synthetic destination enforces uniqueness and supports lookup by key. A real API would need equivalent guarantees, including key retention across retries. A local receipt alone cannot settle an ambiguous remote write.
+
 ## What this does and does not prove
 
 The demo checks persistence across restart, duplicate delivery including two competing processes, rejection of unsupported requests, and independent validation of the worker result. The state directory is operator-controlled. This is not a sandbox for untrusted operating-system users and does not verify exactly-once effects in an external service.
