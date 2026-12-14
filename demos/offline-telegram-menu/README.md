@@ -13,7 +13,7 @@ The demo prints a help line, a session status and a verified greeting. It accept
 | --- | --- |
 | `/help` | Return the fixed command list locally. |
 | `/status` | Confirm the simulated session is online. |
-| `/ping` | Call the fake worker with no arguments at most once. Return a fixed reply only if the greeting matches exactly. |
+| `/ping` | Call the fake worker with no arguments at most once. Return `Pong! Hello, Claire!` only if the worker returns exactly `Hello, Claire!`. |
 
 The router checks that the sender and private chat match the same preselected symbol. It rejects stale events, extra fields and command arguments. A repeated update or message is ignored. Three confirmed replies or 90 simulated polling ticks end the session. An uncertain delivery stops processing without a retry.
 

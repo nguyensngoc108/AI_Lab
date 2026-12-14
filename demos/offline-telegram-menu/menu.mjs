@@ -3,7 +3,7 @@ const local = new Map([
   ['/help', '/help - Show commands. /status - Check the session. /ping - Verify one greeting.'],
   ['/status', 'This sandbox session is online.'],
 ]);
-const greeting = 'Hello, AI Lab!';
+const greeting = 'Hello, Claire!';
 const fields = ['update', 'message', 'sender', 'chat', 'kind', 'tick', 'text'];
 const ticks = 90;
 const replyLimit = 3;
@@ -53,7 +53,7 @@ export function runMenu({ owner, transport, worker }) {
         } catch {
           return { reason: 'worker failed', replies };
         }
-        text = 'Pong! Hello, AI Lab!';
+        text = 'Pong! Hello, Claire!';
       }
 
       try {

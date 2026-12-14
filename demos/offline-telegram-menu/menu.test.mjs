@@ -8,9 +8,9 @@ const event = (n, text = '/ping', changes = {}) => ({
 });
 const help = '/help - Show commands. /status - Check the session. /ping - Verify one greeting.';
 const status = 'This sandbox session is online.';
-const pong = 'Pong! Hello, AI Lab!';
+const pong = 'Pong! Hello, Claire!';
 
-function simulate(batches, { answer = () => 'Hello, AI Lab!', ack = () => true } = {}) {
+function simulate(batches, { answer = () => 'Hello, Claire!', ack = () => true } = {}) {
   const delivered = [];
   const calls = [];
   let polls = 0;
@@ -83,7 +83,7 @@ test('fresh repeated pings still invoke the worker only once', () => {
 });
 
 test('unexpected output or worker failure stops without forwarding anything', () => {
-  for (const answer of [() => 'Hello, AI Lab! extra', () => { throw Error('synthetic fault'); }]) {
+  for (const answer of [() => 'Hello, Claire! extra', () => { throw Error('synthetic fault'); }]) {
     const run = simulate([[event(1), event(2, '/help')]], { answer });
     assert.deepEqual(run.calls, [[]]);
     assert.deepEqual(run.delivered, []);
