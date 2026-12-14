@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { fork, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  copyFileSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync
+} from 'node:fs';
+import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
@@ -213,4 +215,116 @@ test('a stale miss after restart cannot authorize another write or a receipt', (
   // A unique row alone cannot detect a redundant, ignored insert.
   const calls = [first, stale, recovered, replay].flatMap(result => result.calls);
   assert.equal(calls.filter(call => call === 'write').length, 1);
+});
+
+function query(root, args, expected) {
+  const child = spawnSync(process.execPath, [join(root, 'status.mjs'), ...args],
+    { encoding: 'utf8', timeout: 10000 });
+  assert.ifError(child.error);
+  assert.equal(child.status, ['invalid_request', 'unavailable'].includes(expected) ? 1 : 0);
+  assert.equal(child.stderr, '');
+  assert.deepEqual(JSON.parse(child.stdout), { status: expected });
+}
+
+function checkStatus(cwd, expected, id = '41001') {
+  const snapshot = () => readdirSync(cwd).sort().map(name => {
+    const file = join(cwd, name);
+    return [name, lstatSync(file, { bigint: true }).mtimeNs, readFileSync(file)];
+  });
+  const before = snapshot();
+  query(import.meta.dirname, [basename(cwd), id], expected);
+  assert.deepEqual(snapshot(), before);
+}
+
+test('status reads pending, completed and conflict without altering the run', t => {
+  const pending = sandbox();
+  checkStatus(pending, 'no_job');
+  attempt(pending, 'lost-ack-unavailable', 2);
+  checkStatus(pending, 'pending_verification');
+  checkStatus(pending, 'no_job', '41002');
+
+  const completed = sandbox();
+  attempt(completed);
+  const conflict = sandbox();
+  attempt(conflict, 'lost-ack-conflict', 1);
+  assert.equal(inspect(conflict).job.receipt, null);
+  checkStatus(conflict, 'conflict');
+
+  for (const [cwd, expected] of [[pending, 'pending_verification'], [completed, 'completed']]) {
+    writeFileSync(join(cwd, 'fixture.txt'), 'different request');
+    assert.equal(attempt(cwd, 'run', 1).status, 'conflict');
+    checkStatus(cwd, expected);
+  }
+  for (const cwd of [pending, completed, conflict]) {
+    t.diagnostic(`node status.mjs ${basename(cwd)} 41001`);
+  }
+});
+
+test('status requires matching job evidence and never prints malformed stored data', () => {
+  const cwd = sandbox();
+  attempt(cwd, 'before-effect', 71);
+  const file = join(cwd, 'jobs.sqlite');
+  const db = new DatabaseSync(file);
+  db.exec("INSERT INTO job_conflicts SELECT key, 'other-digest' FROM jobs");
+  db.close();
+  checkStatus(cwd, 'pending_verification');
+  const legacy = new DatabaseSync(file);
+  legacy.exec('DROP TABLE job_conflicts');
+  legacy.close();
+  checkStatus(cwd, 'pending_verification');
+  const bad = new DatabaseSync(file);
+  bad.exec("UPDATE jobs SET receipt = json_object('key', 'other', 'digest', digest, 'effectId', 1, 'count', 4)");
+  bad.close();
+  checkStatus(cwd, 'unavailable');
+});
+
+test('standalone status accepts only a run name and numeric ID and creates no state', () => {
+  const root = sandbox();
+  copyFileSync(join(import.meta.dirname, 'status.mjs'), join(root, 'status.mjs'));
+  const args = ['recovery-000000', '41001'];
+  const before = readdirSync(root);
+  query(root, args, 'no_job');
+  for (const input of [[], ['../recovery-000000', '41001'], [root, '41001'],
+    [args[0], '1e5'], [args[0], '-1'], [...args, '--run']]) {
+    query(root, input, 'invalid_request');
+  }
+  assert.deepEqual(readdirSync(root), before);
+  writeFileSync(join(root, 'state'), 'invalid');
+  query(root, args, 'unavailable');
+});
+
+test('status refuses unexpected database files, links and sidecars', () => {
+  const cwd = sandbox();
+  const args = [basename(cwd), '41001'];
+  const file = join(cwd, 'jobs.sqlite');
+  writeFileSync(file, 'not a database');
+  query(import.meta.dirname, args, 'unavailable');
+  const linked = sandbox();
+  attempt(linked);
+  linkSync(join(linked, 'jobs.sqlite'), join(linked, 'alias'));
+  query(import.meta.dirname, [basename(linked), '41001'], 'unavailable');
+
+  const completed = sandbox();
+  attempt(completed);
+  writeFileSync(join(completed, 'jobs.sqlite-wal'), 'unexpected');
+  checkStatus(completed, 'unavailable');
+});
+
+test('status refuses linked state and run directories', () => {
+  const root = sandbox();
+  const target = sandbox();
+  attempt(target);
+  const type = process.platform === 'win32' ? 'junction' : 'dir';
+  copyFileSync(join(import.meta.dirname, 'status.mjs'), join(root, 'status.mjs'));
+  const sibling = sandbox();
+  const dir = join(sibling, basename(target));
+  mkdirSync(dir);
+  copyFileSync(join(target, 'jobs.sqlite'), join(dir, 'jobs.sqlite'));
+  symlinkSync(sibling, join(root, 'state'), type);
+  query(root, [basename(target), '41001'], 'unavailable');
+  const other = sandbox();
+  copyFileSync(join(import.meta.dirname, 'status.mjs'), join(other, 'status.mjs'));
+  mkdirSync(join(other, 'state'));
+  symlinkSync(target, join(other, 'state', basename(target)), type);
+  query(other, [basename(target), '41001'], 'unavailable');
 });
