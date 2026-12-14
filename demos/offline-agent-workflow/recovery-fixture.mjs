@@ -11,7 +11,7 @@ assert.equal(dirname(process.cwd()), join(import.meta.dirname, 'state'));
 assert.match(basename(process.cwd()), /^recovery-[\w-]{6}$/);
 const phase = process.argv[2];
 assert(['before-effect', 'after-effect', 'run', 'lost-ack', 'lost-ack-unavailable',
-  'lost-ack-conflict', 'lookup-unavailable'].includes(phase));
+  'lost-ack-conflict', 'lookup-unavailable', 'lookup-stale', 'lookup-current'].includes(phase));
 
 const { update_id, message } = JSON.parse(readFileSync(new URL('./request.json', import.meta.url)));
 assert.equal(message.text, '/count-demo');
@@ -33,9 +33,10 @@ function lookup() {
   if (phase === 'lookup-unavailable' || (ackLost && phase === 'lost-ack-unavailable')) {
     throw new LookupUnavailable();
   }
+  if (phase === 'lookup-stale') return { row: undefined, authoritative: false };
   const row = destination.prepare('SELECT * FROM effects WHERE key = ?').get(key);
-  if (ackLost && phase === 'lost-ack-conflict') return { ...row, value: row.value + 1 };
-  return row;
+  if (ackLost && phase === 'lost-ack-conflict') row.value += 1;
+  return { row, authoritative: true };
 }
 
 function write(value) {
@@ -65,9 +66,10 @@ async function run() {
   if (job.receipt) return { status: 'duplicate', receipt: JSON.parse(job.receipt) };
 
   const value = verifyCount(text, text.split('\n').filter(line => line.trim()).length);
-  const previous = lookup();
+  const { row: previous, authoritative } = lookup();
   let inserted = false;
   if (!previous) {
+    if (authoritative !== true) return { status: 'uncertain' };
     if (phase === 'before-effect') process.exit(71);
     if (process.send) {
       // Both retries must observe the missing row before either writes.
@@ -84,7 +86,7 @@ async function run() {
     if (inserted && phase === 'after-effect') process.exit(72);
   }
 
-  const effect = previous ?? lookup();
+  const effect = previous ?? lookup().row;
   if (!effect) return { status: 'uncertain' };
   if (effect.key !== key || effect.digest !== digest || effect.value !== value ||
       !Number.isSafeInteger(effect.id) || effect.id < 1) return { status: 'conflict' };
@@ -98,7 +100,7 @@ const result = await run().catch(error => {
   if (error instanceof LookupUnavailable) return { status: 'uncertain' };
   throw error;
 });
-if (phase.startsWith('lost-ack') || phase === 'lookup-unavailable') result.calls = calls;
+if (phase.startsWith('lost-ack') || phase.startsWith('lookup-')) result.calls = calls;
 jobs.close();
 destination.close();
 console.log(JSON.stringify(result));
