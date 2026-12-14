@@ -1,9 +1,11 @@
+from pathlib import Path
 
 from unsloth import FastModel
 import torch
 import time
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 
 print("=" * 60)
 print("GEMMA 4 12B - INFERENCE TEST")

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ROOT / "datasets"
 MANIFEST = DATASETS / "acquisition_manifest_v3.json"
 QUARANTINE = DATASETS / "quarantine"
-USER_AGENT = "AI-Lab-Dataset-Acquisition/3.0"
+USER_AGENT = "Claire-Lab-Dataset-Acquisition/3.0"
 ALLOWED_STATUSES = {
     "conditionally_qualified",
     "conditionally_qualified_sharealike_review",

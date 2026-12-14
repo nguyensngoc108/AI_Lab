@@ -126,7 +126,7 @@ def evaluate_solution(code, tests, timeout):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='AI Lab Python correctness evaluator')
+    parser = argparse.ArgumentParser(description='Claire Lab Python correctness evaluator')
     parser.add_argument('--results', type=Path, required=True)
     parser.add_argument('--task-id', default='PY-001')
     args = parser.parse_args()
@@ -144,7 +144,7 @@ def main():
     timeout = evaluation.get('timeout_seconds', 15)
     if not tests:
         raise ValueError('No hidden tests available.')
-    print('='*65, '\nAI LAB - PYTHON CORRECTNESS EVALUATION\n'+'='*65, sep='')
+    print('='*65, '\nCLAIRE LAB - PYTHON CORRECTNESS EVALUATION\n'+'='*65, sep='')
     print('Task:', task['id'])
     print('Model run:', response['run_id'])
     print('Image:', IMAGE)

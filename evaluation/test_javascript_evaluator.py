@@ -18,7 +18,7 @@ def main():
         ('Successful solution with print output', "function add(a,b) { console.log('debug'); return a+b; }", 'passed', 15),
     ]
     passed = failed = 0
-    print('='*65+'\nAI LAB - JAVASCRIPT EVALUATOR TEST SUITE\n'+'='*65)
+    print('='*65+'\nCLAIRE LAB - JAVASCRIPT EVALUATOR TEST SUITE\n'+'='*65)
     for name, source, expected, timeout in execution_tests:
         actual = run_test(source, case, timeout)['status']
         success = actual == expected

@@ -220,7 +220,7 @@ def validate_benchmark(dataset_path, strict=False):
     ]
 
     print("\n" + "=" * 60)
-    print("AI LAB - BENCHMARK VALIDATION")
+    print("CLAIRE LAB - BENCHMARK VALIDATION")
     print("=" * 60)
 
     print("Dataset:", dataset_path)
@@ -301,7 +301,7 @@ def validate_benchmark(dataset_path, strict=False):
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description="AI Lab benchmark validator"
+        description="Claire Lab benchmark validator"
     )
 
     parser.add_argument(

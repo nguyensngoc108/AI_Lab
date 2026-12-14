@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$root = 'C:\AI Lab'
+$root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root 'environments\gemma-finetune\Scripts\python.exe'
 $runner = 'evaluation\run_architect_benchmark.py'
 $dataset = Join-Path $root 'evaluation\architect_suite\architect_benchmark_v1.jsonl'
@@ -14,7 +14,7 @@ $health = & $python -c "import sys; print(sys.version); print(sys.executable)" 2
 if ($LASTEXITCODE -ne 0) { throw "Project Python environment is not runnable: $($health -join ' ')" }
 $actualHash = (Get-FileHash -LiteralPath $dataset -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualHash -ne $expectedHash) { throw "Architect dataset fingerprint mismatch: $actualHash" }
-$freeGiB = ([System.IO.DriveInfo]::new('C')).AvailableFreeSpace / 1GB
+$freeGiB = ([System.IO.DriveInfo]::new([IO.Path]::GetPathRoot($outputDir))).AvailableFreeSpace / 1GB
 if ($freeGiB -lt 30) { throw ('Insufficient free space: {0:N2} GiB' -f $freeGiB) }
 $gpu = & nvidia-smi --query-gpu=name,memory.total,memory.free,utilization.gpu --format=csv,noheader,nounits 2>&1
 if ($LASTEXITCODE -ne 0) { throw "GPU preflight failed: $($gpu -join ' ')" }

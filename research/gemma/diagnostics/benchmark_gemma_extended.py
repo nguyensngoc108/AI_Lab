@@ -1,3 +1,4 @@
+from pathlib import Path
 
 from unsloth import FastModel
 import torch
@@ -5,7 +6,8 @@ import time
 import math
 import gc
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 
 MAX_SEQ_LENGTH = 4096
 SEQUENCE_LENGTHS = [2048, 4096]

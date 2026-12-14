@@ -1,6 +1,6 @@
-# AI Lab
+# Claire Lab
 
-A research project for building and evaluating local AI workflows. The reproducible starting point is an offline demo that verifies a result independently and saves it so a repeated request does not run the task again.
+A personal AI assistant built to verify its work. Claire Lab is the research project behind Claire. Start with the offline demo: it independently checks a result and saves a receipt so a repeated request does not run the task again.
 
 ## Quick start
 
@@ -20,5 +20,7 @@ On PowerShell, use `Get-Content -Raw ./request.json | node ./run.mjs` for the sa
 - [Repository map](docs/repository-map.md): what the research code does and which parts require local inputs.
 
 Telegram, Hermes, and Codex are simulated in the public demo. There is no production service or deployment. Private datasets, model weights, raw evaluation outputs, and machine-specific state are not distributed here.
+
+The project was previously called AI Lab. Existing dataset versions, schema IDs, and runtime identifiers keep their original names for compatibility.
 
 [MIT license](LICENSE)

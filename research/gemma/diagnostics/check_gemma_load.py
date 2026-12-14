@@ -1,8 +1,10 @@
+from pathlib import Path
 
 import torch
 from unsloth import FastModel
 
-MODEL_PATH = r"C:\AI Lab\models\gemma-4-12b-it"
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_PATH = str(ROOT / "models" / "gemma-4-12b-it")
 
 print("=" * 60)
 print("GEMMA 4 12B - TEXT-ONLY 4-BIT LOAD TEST")

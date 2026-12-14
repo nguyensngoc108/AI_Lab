@@ -79,6 +79,7 @@ id_rsa
 # Local checkpoints and machine-specific experiment evidence
 /AGENTS.md
 /AI_Lab_Qwen4_Codex_Handoff.md
+/Claire_Lab_Qwen4_Codex_Handoff.md
 /APPROVAL_POLICY.md
 /HARDWARE.md
 /PROJECT_STATE.md
