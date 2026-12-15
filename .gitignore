@@ -88,3 +88,6 @@ id_rsa
 /evaluation/qwen4/
 /experiments/qwen4-basalt/config/
 /experiments/qwen4-basalt/logs/
+
+# Local chatbot runtime, logs, and WebUI state
+/chatbot/runtime/
