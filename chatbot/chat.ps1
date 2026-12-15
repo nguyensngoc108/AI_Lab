@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateRange(1,16384)][int]$MaxTokens = 4096)
+param([ValidateRange(1,16384)][int]$MaxTokens = 4096, [switch]$UsePersonalMemory)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -58,9 +58,21 @@ try {
         }
 
         $turn = @{ role = 'user'; content = $inputText }
+        $memoryMessages = @()
+        if ($UsePersonalMemory) {
+            try {
+                $contextJson = & node (Join-Path $PSScriptRoot 'memory-cli.mjs') context
+                if ($LASTEXITCODE -ne 0) { throw 'Memory helper failed.' }
+                $context = ConvertFrom-Json -InputObject $contextJson
+                if ($context -is [string] -and $context.Length -gt 0 -and $context.Length -le 512) {
+                    $memoryMessages = @(@{ role = 'system'; content = $context })
+                }
+            } catch { Write-Warning 'Local preferences unavailable; sending without them.' }
+        }
+
         $body = @{
             model = $chatModel
-            messages = $history.ToArray() + @($turn)
+            messages = $memoryMessages + $history.ToArray() + @($turn)
             max_tokens = $MaxTokens
             stream = $true
         } | ConvertTo-Json -Depth 12 -Compress

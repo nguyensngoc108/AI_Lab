@@ -1,0 +1,36 @@
+name: Personal memory CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-memory:
+    name: Offline memory and playbook tests
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Parse the Windows chat entry point
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'chatbot/chat.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors) { throw ($errors -join '; ') }
+      - name: Run offline tests with a temporary SQLite database
+        shell: pwsh
+        run: |
+          $env:CLAIRE_TEST_DB = Join-Path $env:RUNNER_TEMP 'claire-synthetic.sqlite'
+          node --test chatbot/memory-cli.test.mjs demos/personal-memory/offline-chat.test.mjs demos/personal-memory/preferences.test.mjs demos/playbook-eval/compare.test.mjs
